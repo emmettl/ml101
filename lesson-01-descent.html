@@ -208,7 +208,11 @@
                   computing. This is
                   <a class="term" href="glossary.html#sgd"
                     >stochastic gradient descent</a
-                  >, and it is how every large model is trained.
+                  >. Large models are trained with a refinement of it, most
+                  often one called Adam: each knob keeps a running average of
+                  its recent slopes, so the jitter partly cancels, and gets a
+                  stride of its own, so knobs whose slopes are tiny still move.
+                  Underneath, it is still a step downhill on a rough slope.
                 </p>
               </div>
               <div class="concept">
