@@ -195,11 +195,21 @@
               The resolution is to pass the blame back along the wires. The
               output's error is shared among the hidden neurons in proportion to
               the weights connecting them: a neuron the output listened to
-              closely takes more of the blame. Each hidden neuron then treats
-              its share as its own error and does what any neuron does. With
-              more layers, repeat. One sweep forwards to make a guess, one sweep
-              backwards to distribute blame, and every knob in the network has
-              its slope.
+              closely takes more of the blame. On its way through each neuron
+              the blame is also scaled by how steep that neuron's squashing
+              curve was for this example. A neuron sitting far out on a flat
+              stretch of its S could not have changed the answer much, so little
+              blame gets through it. Each hidden neuron then treats its share as
+              its own error and does what any neuron does. With more layers,
+              repeat. One sweep forwards to make a guess, one sweep backwards to
+              distribute blame, and every knob in the network has its slope.
+            </p>
+            <p>
+              That scaling is also a hazard. Pass blame back through many flat
+              stretches and it shrinks towards nothing before it reaches the
+              first layers, which then barely learn. Much of the engineering
+              that made deep networks trainable, from gentler squashing curves
+              to shortcuts that let blame skip layers, exists to stop that fade.
             </p>
             <div class="concept-grid">
               <div class="concept">
@@ -213,8 +223,9 @@
                 <strong>The same sum, larger</strong>
                 <p>
                   A large language model is this arithmetic with hundreds of
-                  billions of knobs. The update rule is unchanged: knob ← knob −
-                  rate × slope.
+                  billions of knobs. The slopes come from this same backward
+                  sweep, and the step is lesson 01's, knob ← knob − rate ×
+                  slope, with the refinements large models use.
                 </p>
               </div>
             </div>

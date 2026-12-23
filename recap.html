@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include: head -->
+    <meta
+      name="description"
+      content="Sixteen lessons, one idea: every machine in the course side by side, with its knobs, the miss it shrinks and how the knobs are turned, and what carries over to a real model."
+    />
+    <title>ML 101 — Looking back</title>
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body class="lab guide">
+    <!-- include: lab-head lesson-href="lesson-15-reasoning.html" lesson-label="Last lesson" -->
+    <main id="content">
+      <div class="hero">
+        <p class="eyebrow">Looking back · after lesson 15</p>
+        <h1>Sixteen lessons,<br />one idea</h1>
+        <p class="lede">
+          Lesson 00 claimed that every model, from a straight line to a chatbot,
+          is some knobs, some examples and a number that says how wrong the
+          knobs are. Here is every machine in the course, side by side, to check
+          whether the claim held up.
+        </p>
+      </div>
+      <section aria-labelledby="table-title">
+        <p class="eyebrow">Every machine</p>
+        <h2 id="table-title">Knobs, a miss, and a way to turn them</h2>
+        <div class="ledger-wrap">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th>Lesson</th>
+                <th>The machine</th>
+                <th>Its knobs</th>
+                <th>The miss it shrinks</th>
+                <th>How the knobs are turned</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="lesson-00-knobs.html">00</a></td>
+                <td>A straight line</td>
+                <td>A tilt and a lift: 2</td>
+                <td>Average squared miss</td>
+                <td>You, by hand</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-01-descent.html">01</a></td>
+                <td>The same line</td>
+                <td>The same 2</td>
+                <td>Average squared miss</td>
+                <td>Gradient descent: step against the slope</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-02-overfitting.html">02</a></td>
+                <td>A bendable curve</td>
+                <td>Up to 13</td>
+                <td>
+                  Squared miss on training examples, judged on held-out ones
+                </td>
+                <td>Solved exactly, then chosen by its held-out score</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-03-decisions.html">03</a></td>
+                <td>One neuron</td>
+                <td>Two weights and a bias: 3</td>
+                <td>Average surprise (cross-entropy)</td>
+                <td>Gradient descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-04-networks.html">04</a></td>
+                <td>A network of neurons</td>
+                <td>Every weight and bias: dozens</td>
+                <td>Average surprise</td>
+                <td>Backpropagation for the slopes, then descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-05-text.html">05</a></td>
+                <td>Tokens and word vectors</td>
+                <td>Coordinates for every word</td>
+                <td>Surprise at each word's neighbours</td>
+                <td>Merges by counting; coordinates by descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-06-attention.html">06</a></td>
+                <td>Attention</td>
+                <td>Query, key and value weights</td>
+                <td>Surprise at the next token, in a real model</td>
+                <td>Set by hand here; by descent in a real model</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-07-next-token.html">07</a></td>
+                <td>A next-character model</td>
+                <td>A table of counts, or a network</td>
+                <td>Surprise at the next character</td>
+                <td>Counting, or descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-08-scale.html">08</a></td>
+                <td>A chatbot</td>
+                <td>Up to a trillion</td>
+                <td>
+                  Surprise at the next token, then people's preferences, then
+                  checked answers
+                </td>
+                <td>Descent, then lesson 13's rewards</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-09-open-book.html">09</a></td>
+                <td>Search, then answer</td>
+                <td>None move</td>
+                <td>None: passages are ranked by similarity</td>
+                <td>
+                  Nothing is trained; settings are tuned against questions with
+                  known answers
+                </td>
+              </tr>
+              <tr>
+                <td><a href="lesson-10-trees.html">10</a></td>
+                <td>A decision tree</td>
+                <td>Questions, not knobs</td>
+                <td>How cleanly each split sorts the classes</td>
+                <td>Greedy search, one question at a time</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-11-clusters.html">11</a></td>
+                <td>K-means</td>
+                <td>k centres</td>
+                <td>Squared distance from each point to its centre</td>
+                <td>Assign, then move, until nothing changes</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-12-vision.html">12</a></td>
+                <td>A convolutional network</td>
+                <td>Small shared filters</td>
+                <td>Average surprise</td>
+                <td>Backpropagation and descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-13-reward.html">13</a></td>
+                <td>An agent on a cliff</td>
+                <td>A guess of reward to come for every square and move</td>
+                <td>
+                  Gap between a guess and what happened plus the next guess
+                </td>
+                <td>Nudged towards that target, trip after trip</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-14-diffusion.html">14</a></td>
+                <td>A noise-guesser</td>
+                <td>A network's weights</td>
+                <td>Squared miss on the guessed noise</td>
+                <td>Descent</td>
+              </tr>
+              <tr>
+                <td><a href="lesson-15-reasoning.html">15</a></td>
+                <td>A model that writes working</td>
+                <td>How likely it is to think, per length of sum</td>
+                <td>Reward for a right answer, less a charge for working</td>
+                <td>Choices that beat the average become more likely</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="memory-line">
+          The claim held, with two honest exceptions. A tree turns questions,
+          not knobs, and retrieval turns nothing at all. Everything else was a
+          miss made smaller by turning numbers.
+        </p>
+      </section>
+
+      <section aria-labelledby="carry-title">
+        <p class="eyebrow">What carries over</p>
+        <h2 id="carry-title">Three rules that held in every lesson</h2>
+        <div class="matrix">
+          <article>
+            <h3>Examples are the only teacher</h3>
+            <p>
+              The line learned flat rents, the chatbot learned the internet, and
+              each learned what its examples contained, prejudice and noise
+              included (lessons 00, 05, 08, the Fairness Lab).
+            </p>
+          </article>
+          <article>
+            <h3>Only unseen data tells you if it learned</h3>
+            <p>
+              The 13-knob curve, the deep tree and the twelve-character model
+              all looked perfect on their own examples and were wrong elsewhere
+              (lessons 02, 07, 10).
+            </p>
+          </article>
+          <article>
+            <h3>The miss is read literally</h3>
+            <p>
+              A model shrinks the number it is given, not the one you meant:
+              plausible text instead of true, points instead of the race, short
+              working instead of a right answer (lessons 08, 13, 15).
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="next-title">
+        <p class="eyebrow">Put it to work</p>
+        <h2 id="next-title">Now make the decisions yourself</h2>
+        <p>
+          The capstone has no answer key. You make an engineer's decisions about
+          predicting which customers will cancel: what to score it on, which
+          inputs to trust and what to measure. Then the model you built meets
+          4,000 customers it has never seen. Two traps are planted in the data,
+          and every lesson you need to spot them is in the table above.
+        </p>
+        <div class="next-links">
+          <a href="capstone.html"
+            ><span>Capstone · no answer key</span
+            ><strong>Ship a model you'd trust →</strong></a
+          >
+          <a href="names-guide.html"
+            ><span>Deep dive · the confusing names</span
+            ><strong>Which knob? Which data? →</strong></a
+          >
+          <a href="using-guide.html"
+            ><span>Deep dive · using a model</span
+            ><strong>Which way to use a model? →</strong></a
+          >
+          <a href="glossary.html"
+            ><span>Reference</span><strong>The glossary →</strong></a
+          >
+        </div>
+      </section>
+    </main>
+    <!-- include: lab-footer -->
+    <script type="module" src="/src/labs/recap.ts"></script>
+  </body>
+</html>

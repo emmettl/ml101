@@ -65,7 +65,10 @@
                 <strong>Query</strong>
                 <p>
                   The question a word asks. A list of numbers, computed from the
-                  word by learned knobs.
+                  word by learned knobs. See
+                  <a class="term" href="glossary.html#query-key-value"
+                    >query, key and value</a
+                  >.
                 </p>
               </div>
               <div class="concept">
@@ -79,7 +82,8 @@
                 <strong>Score, then share</strong>
                 <p>
                   Query times key gives a match score. A squashing step,
-                  softmax, turns the scores into shares that add up to 100%.
+                  <a class="term" href="glossary.html#softmax">softmax</a>,
+                  turns the scores into shares that add up to 100%.
                 </p>
               </div>
               <div class="concept">
@@ -218,7 +222,9 @@
                 <p>
                   Every word looks at every other word, so doubling the length
                   of the text quadruples the work. This is why context windows
-                  have limits.
+                  have limits. The
+                  <a href="attention-lab.html#context-title">Attention Lab</a>
+                  times it on your own machine.
                 </p>
               </div>
             </div>

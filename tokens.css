@@ -1081,8 +1081,13 @@ h3 {
   font-weight: 700;
 }
 
+.pipeline.four {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 @media (width <= 700px) {
-  .pipeline {
+  .pipeline,
+  .pipeline.four {
     grid-template-columns: 1fr;
   }
 }
@@ -1097,4 +1102,25 @@ h3 {
   *::after {
     transition: none !important;
   }
+}
+
+.working-transcript {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    14px/1.6 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.interactive .working-transcript {
+  margin: 0 24px 20px;
 }

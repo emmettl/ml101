@@ -13,6 +13,8 @@ export interface Rung {
   parameters: number;
   /** Training tokens, where published. */
   tokens?: number;
+  /** For a mixture of experts: the knobs that actually work on each token. */
+  active?: number;
   /** Where the number comes from, or what it is. */
   note: string;
   course?: boolean;
@@ -87,12 +89,25 @@ export const LADDER: readonly Rung[] = [
     year: 2024,
     parameters: 405_000_000_000,
     tokens: 15_000_000_000_000,
-    note: "Largest openly released model with published training details. Meta.",
+    note: "A dense model: every knob works on every token. Meta.",
+  },
+  {
+    name: "Kimi K2",
+    year: 2025,
+    parameters: 1_000_000_000_000,
+    active: 32_000_000_000,
+    tokens: 15_500_000_000_000,
+    note: "A mixture of experts: only 32 billion of its knobs work on any one token. Openly released with a technical report. Moonshot AI.",
   },
 ];
 
+/** The knobs that do the arithmetic for each token: all of them, unless the model is a mixture of experts. */
+export function workingParameters(rung: Rung): number {
+  return rung.active ?? rung.parameters;
+}
+
 export const LADDER_NOTE =
-  "The labs behind the most capable current chatbots have not published their sizes, so they are not on this ladder.";
+  "The labs behind the most capable current chatbots have not published their sizes, so they are not on this ladder. Kimi K2 is a mixture of experts, so its training arithmetic counts only the 32 billion knobs that work on each token.";
 
 // peek:start scale
 /** Training compute: about six arithmetic operations per knob, per token read. */
@@ -100,7 +115,11 @@ export function trainingOperations(parameters: number, tokens: number): number {
   return 6 * parameters * tokens;
 }
 
-/** The "Chinchilla" rule of thumb: feed a model about twenty tokens for every knob. */
+/**
+ * The "Chinchilla" rule of thumb: about twenty tokens for every knob is the cheapest way to reach a
+ * given loss. Models that will answer billions of questions are usually fed far more, because a
+ * smaller, longer-trained model is cheaper to run.
+ */
 export function sensibleTokens(parameters: number, tokensPerParameter = 20): number {
   return parameters * tokensPerParameter;
 }

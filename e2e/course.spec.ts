@@ -262,6 +262,27 @@ test("attention follows the question, from the keyboard, and flips with the last
   await expect(page.locator("#attn-arcs .hidden-word")).toHaveCount(3);
 });
 
+test("the Attention Lab times one head as the context doubles, without a GPU", async ({ page }) => {
+  const errors = monitorRuntimeErrors(page);
+  await page.goto("/attention-lab.html");
+  const status = page.locator("#context-simulation-status");
+  await expect(status).toHaveText("Current · nothing measured yet");
+  await page.locator("#context-run").click();
+  await expect(status).toContainText("Current · CPU timed", { timeout: 60_000 });
+  await expect(status).toContainText("GPU not timed");
+  expect(await page.locator("#context-ledger tr").count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator("#context-outcome")).toContainText("only the CPU was timed");
+  const doubling = Number(
+    (await page.locator("#context-stats .stat").first().locator("strong").innerText()).replace(
+      /[^\d.]/g,
+      "",
+    ),
+  );
+  // Timings on a shared machine are noisy; the square still shows as well over double.
+  expect(doubling).toBeGreaterThan(2);
+  expect(errors).toEqual([]);
+});
+
 test("a longer context turns composing into reciting, and greedy picking into a loop", async ({
   page,
 }) => {
@@ -292,7 +313,7 @@ test("a longer context turns composing into reciting, and greedy picking into a 
   expect(errors).toEqual([]);
 });
 
-test("the ladder climbs from two knobs to hundreds of billions, and cost grows with the square", async ({
+test("the ladder climbs from two knobs to a trillion, and cost grows with the square", async ({
   page,
 }) => {
   const errors = monitorRuntimeErrors(page);
@@ -302,10 +323,13 @@ test("the ladder climbs from two knobs to hundreds of billions, and cost grows w
   await expect(page.locator("#stat-1")).toHaveText("405 billion");
   await expect(page.locator("#stat-3")).toHaveText("15 trillion tokens");
   await expect(page.locator("#scale-prose")).toContainText("thousand years");
+  await page.locator("#scale-rung").fill("12");
+  await expect(page.locator("#stat-1")).toHaveText("1 trillion");
+  await expect(page.locator("#scale-prose")).toContainText("only 32 billion");
 
   await page.goto("/scale-ladder.html");
   await expect(page.locator("#ladder-simulation-status")).toContainText("Current");
-  await expect(page.locator("#ladder-ledger tr")).toHaveCount(12);
+  await expect(page.locator("#ladder-ledger tr")).toHaveCount(13);
   const card = page.locator("#predict");
   await card.locator('.predict-choices button[data-choice="hundred"]').click();
   await card.locator(".predict-reveal").click();
@@ -969,6 +993,30 @@ test("a shape drowns on the schedule in the lesson, and in the lab a ring is dra
   await page.locator("#draw-again").click();
   await expect(status).toContainText("drawing at step 60 of 60");
   expect(await figure("Points within 0.1")).toBeGreaterThan(80);
+  expect(errors).toEqual([]);
+});
+
+test("marked only on its answers, the lesson 15 model learns when to write working, and the course ends at the recap", async ({
+  page,
+}) => {
+  const errors = monitorRuntimeErrors(page);
+  await page.goto("/lesson-15-reasoning.html");
+  await expect(page.locator("#stat-3")).toHaveText("3 to 6 digits");
+  await expect(page.locator("#stat-4")).toHaveText("Thinks when it must");
+  await expect(page.locator("#reason-transcript")).toContainText("carry 1");
+
+  await page.locator("#reason-charge").fill("0.2");
+  await expect(page.locator("#stat-3")).toHaveText("3 to 4 digits");
+  await expect(page.locator("#stat-4")).toHaveText("Gives up on long sums");
+
+  await page.locator("#reason-working").uncheck();
+  await expect(page.locator("#stat-4")).toHaveText("Recall only");
+  await expect(page.locator("#reason-transcript")).toContainText("(no working)");
+
+  await page.locator(".lesson-next a", { hasText: "Looking back" }).click();
+  await expect(page).toHaveURL(/recap\.html$/);
+  await expect(page.locator("table.ledger tbody tr")).toHaveCount(16);
+  await expect(page.locator('a[href="capstone.html"]').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

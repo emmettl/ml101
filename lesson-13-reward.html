@@ -22,8 +22,8 @@
               told the right joint angle. They are told, eventually, whether
               things went well. Reinforcement learning is learning from that:
               rewards that arrive late, for actions whose share of the credit
-              nobody has worked out. It is also the third stage of training a
-              chatbot, which is why it ends this course.
+              nobody has worked out. It is also how the last two stages of
+              training a chatbot work.
             </p>
           </div>
           <aside class="lesson-meta" aria-label="About this lesson">
@@ -57,10 +57,12 @@
               reward eventually gets its share of the credit.
             </p>
             <div class="callout">
-              Reinforcement learning: keep a guess of the reward to come for
-              every situation and move, act on the best guess, and correct it
-              towards what happened plus the next guess. The credit for a late
-              reward flows backwards one step per visit.
+              <a class="term" href="glossary.html#reinforcement-learning"
+                >Reinforcement learning</a
+              >: keep a guess of the reward to come for every situation and
+              move, act on the best guess, and correct it towards what happened
+              plus the next guess. The credit for a late reward flows backwards
+              one step per visit.
             </div>
             <div class="concept-grid">
               <div class="concept">
@@ -75,7 +77,10 @@
                 <strong>Explore or exploit</strong>
                 <p>
                   Always taking the best guess means never discovering a better
-                  move. Some share of moves are made at random, and every one of
+                  move. See
+                  <a class="term" href="glossary.html#exploration"
+                    >exploration</a
+                  >. Some share of moves are made at random, and every one of
                   them can cost.
                 </p>
               </div>
@@ -196,12 +201,21 @@
               it as literally as a contract can be read.
             </p>
             <p>
-              Lesson 08's third stage is this, with people as the reward. A
-              second model learns to predict which of two replies people prefer,
-              and the chatbot's knobs are nudged towards replies that score
-              well. It learns what was rewarded, which is what people preferred,
-              which is not always what was true. That is the contract, read
-              literally, again.
+              Lesson 08's third stage is this, with people as the reward:
+              <a class="term" href="glossary.html#rlhf">RLHF</a>. A second model
+              learns to predict which of two replies people prefer, and the
+              chatbot's knobs are nudged towards replies that score well. It
+              learns what was rewarded, which is what people preferred, which is
+              not always what was true. That is the contract, read literally,
+              again.
+            </p>
+            <p>
+              The fourth stage pays for right answers to problems a program can
+              mark: a sum that comes out right, code that passes its tests. That
+              contract is harder to game, not impossible. A model paid for
+              passing tests can learn to make tests pass in ways nobody
+              intended. <a href="lesson-15-reasoning.html">Lesson 15</a> takes
+              that stage further.
             </p>
           </section>
           <section id="check">

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include: head -->
+    <meta
+      name="description"
+      content="Reasoning models and tools: why writing working before an answer helps a next-token predictor, how a check on the final answer alone teaches a model when to think, and how a model uses a calculator, a search or code."
+    />
+    <title>Thinking out loud — ML 101</title>
+    <link rel="stylesheet" href="lesson.css" />
+  </head>
+  <body data-lesson="reasoning">
+    <!-- include: lesson-topbar -->
+    <main id="content">
+      <header class="lesson-hero">
+        <div class="lesson-hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 15 · Reasoning and tools</p>
+            <h1>Thinking out loud</h1>
+            <p class="lede">
+              The newest chatbots pause, write pages of working that you may
+              never see, and sometimes run a calculator or a search before they
+              answer. None of that is a new kind of machine. It is lesson 07's
+              next-token predictor, given room to write, trained by lesson 13's
+              rewards, and wired to programs that do what it cannot.
+            </p>
+          </div>
+          <aside class="lesson-meta" aria-label="About this lesson">
+            <span>Estimated reading time</span><strong>10 minutes</strong
+            ><span>Builds on</span><strong>Lessons 07, 09 and 13</strong
+            ><a href="reward-lab.html">Open the Reward Lab →</a>
+          </aside>
+        </div>
+      </header>
+      <!-- include: lesson-sequence -->
+      <div class="lesson-layout">
+        <article class="lesson-copy">
+          <section id="idea">
+            <p class="section-label">The one idea</p>
+            <h2>Every token buys one more step of arithmetic</h2>
+            <p>
+              A language model produces each token with one pass through its
+              layers: a fixed amount of arithmetic, however hard the question.
+              Asked to add two six-digit numbers and give the answer at once, it
+              has a handful of passes to do the whole sum, and the sum does not
+              fit. It can only answer from memory, and it has not seen that sum
+              before.
+            </p>
+            <p>
+              Now let it write the working first: units column, tens column,
+              each with its carry. Every line is a small step that one pass can
+              manage, and because of attention (lesson 06) every later line can
+              read the earlier ones. The working is a scratchpad the model
+              writes for itself. More tokens of working means more passes, and
+              more passes means more arithmetic spent on the question.
+            </p>
+            <div class="callout">
+              A
+              <a class="term" href="glossary.html#reasoning-model"
+                >reasoning model</a
+              >
+              is a next-token predictor trained to write its working before its
+              answer. The working buys it more steps of computation, and a check
+              on the final answer, nothing else, teaches it when that is worth
+              doing.
+            </div>
+            <div class="concept-grid">
+              <div class="concept">
+                <strong>Working</strong>
+                <p>
+                  The tokens written before the answer, often called a chain of
+                  thought. Products may hide it, summarise it, or show it.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>Marked on the answer</strong>
+                <p>
+                  Lesson 08's fourth stage: problems a program can check, a
+                  reward for right answers, and no marks for the working itself.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>Thinking budget</strong>
+                <p>
+                  Working costs time and money like any other output. Many
+                  products let you set how much a model may write before it must
+                  answer.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>Tools</strong>
+                <p>
+                  When working is not enough, the model writes a request and a
+                  program carries it out: a sum, a search, a piece of code.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section id="sums">
+            <p class="section-label">The mechanism</p>
+            <h2>Marked only on the answer, it learns when to think</h2>
+            <p>
+              The model below is a caricature with two honest limits. Answering
+              at once, it can only recall: it has seen every sum of numbers up
+              to two digits, and ten thousand longer ones of each length.
+              Writing working, it does one column per line, with a small chance
+              of a slip on each. It has one knob per length of sum: how likely
+              it is to write working. It makes six thousand attempts, each
+              marked right or wrong on its final answer alone, and the knobs are
+              nudged with lesson 13's rule: choices that did better than usual
+              become more likely.
+            </p>
+            <div class="interactive" aria-labelledby="interactive-title">
+              <div class="interactive-head">
+                <div>
+                  <h3 id="interactive-title">Six thousand sums, then a test</h3>
+                  <p>
+                    Amber is how often it writes working after training; green
+                    is how often it is right on fresh sums.
+                  </p>
+                </div>
+                <span class="engine-badge">Live learning engine</span>
+              </div>
+              <div class="interactive-controls">
+                <div class="control">
+                  <label for="reason-charge"
+                    >Charge per line of working ·
+                    <span id="reason-charge-value">0.02</span></label
+                  ><input
+                    id="reason-charge"
+                    type="range"
+                    min="0"
+                    max="0.3"
+                    step="0.01"
+                    value="0.02"
+                  />
+                </div>
+                <div class="control check">
+                  <label for="reason-working"
+                    ><input id="reason-working" type="checkbox" checked /> Let
+                    it write working</label
+                  >
+                  <small>Off, every answer must come at once.</small>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <svg
+                  id="lesson-chart"
+                  class="lesson-chart"
+                  role="img"
+                  aria-label="For sums of one to six digits, how often the trained model writes working and how often it answers correctly"
+                ></svg>
+              </div>
+              <pre
+                class="working-transcript"
+                id="reason-transcript"
+                aria-label="One fresh five-digit sum, as the model answered it"
+              ></pre>
+              <dl class="interactive-readout">
+                <div>
+                  <dt>Right on fresh sums</dt>
+                  <dd id="stat-1">–</dd>
+                </div>
+                <div>
+                  <dt>Lines of working, on average</dt>
+                  <dd id="stat-2">–</dd>
+                </div>
+                <div>
+                  <dt>Writes working on</dt>
+                  <dd id="stat-3">–</dd>
+                </div>
+                <div>
+                  <dt>Verdict</dt>
+                  <dd id="stat-4">–</dd>
+                </div>
+              </dl>
+              <p
+                class="interactive-prose"
+                id="reason-prose"
+                aria-live="polite"
+              ></p>
+            </div>
+            <p>
+              Nobody told the model which sums are hard. Working on a two-digit
+              sum only cost lines, and answering a five-digit sum at once cost
+              the answer, so the reward sorted the two. Raise the charge and
+              watch it give up on the longest sums first: when working costs
+              more than a right answer earns, skipping it is what the reward
+              asks for. Real reasoning models learn the same thing at scale,
+              writing a few words for an easy question and pages for a hard one,
+              from nothing but checked answers. DeepSeek's R1, whose training
+              was published, learned to write longer working, and to check and
+              revise it, this way.
+            </p>
+          </section>
+          <section id="tools">
+            <p class="section-label">When working is not enough</p>
+            <h2>Write a request, and let a program answer it</h2>
+            <p>
+              Some things no amount of working fixes. The model cannot know
+              today's exchange rate, cannot read a file it was never shown, and
+              multiplies twelve-digit numbers less reliably than a calculator
+              ever will. So the program running the model is given a short list
+              of tools, each described in words. When the model writes a request
+              in an agreed format, the program stops it, runs the tool, pastes
+              the result into the context and lets it continue.
+            </p>
+            <pre
+              class="working-transcript"
+              aria-label="A model using a calculator tool"
+            >
+You:    What is 48,213 × 99,307, plus 12% tax?
+Model:  calculator(48213 * 99307 * 1.12)
+Tool:   5,362,434,997.92
+Model:  The total is 5,362,434,997.92.</pre>
+            <p>
+              The model never runs anything itself. It produces text, as it
+              always has; the request is text that a program happens to act on.
+              Lesson 09's search was a tool of this kind, called before the
+              question instead of by the model. An
+              <a class="term" href="glossary.html#agent">agent</a> is this loop
+              left running: the model reads what came back, decides on the next
+              request, and carries on until it judges the task done. Writing
+              code, running it, reading the error and fixing it is the loop most
+              agents spend their time in.
+            </p>
+          </section>
+          <section id="limits">
+            <p class="section-label">What it does not buy</p>
+            <h2>Working is text, and so are requests</h2>
+            <div class="concept-grid">
+              <div class="concept">
+                <strong>Only what can be checked</strong>
+                <p>
+                  The reward needs a program that can mark the answer. Maths and
+                  code have one. A good essay or a wise decision does not, so
+                  the gains are largest where answers can be checked.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>The working may not be the reason</strong>
+                <p>
+                  The working is generated text, rewarded only for where it
+                  leads. Studies find models reaching answers for reasons their
+                  working does not mention. Read it as a clue, not a confession.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>Thinking costs</strong>
+                <p>
+                  Every line of working is a pass through the whole model. Pages
+                  of it mean seconds of waiting and a larger bill, and on an
+                  easy question they buy nothing.
+                </p>
+              </div>
+              <div class="concept">
+                <strong>Requests act on the world</strong>
+                <p>
+                  A tool that sends an email or deletes a file does it for real.
+                  A model that misreads the task, or text planted in a page it
+                  reads, can trigger it. What an agent may do is a decision for
+                  people.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section id="check">
+            <p class="section-label">Check your understanding</p>
+            <h2>Working and tools</h2>
+            <div class="quiz">
+              <h3>
+                A reasoning model writes three pages before answering a hard
+                maths question, and answers “What is the capital of France?” at
+                once. Who decided that?
+              </h3>
+              <p>Use the widget: who set when the sums model thinks?</p>
+              <div class="quiz-options">
+                <button
+                  type="button"
+                  data-feedback="No rule like that is written. In the widget nobody marks any sum as hard; the model's own choices sort themselves out under the reward."
+                >
+                  An engineer wrote a rule to think on hard questions</button
+                ><button
+                  type="button"
+                  data-correct="true"
+                  data-feedback="Correct. Training marked only the final answers. Working on easy questions cost tokens and changed nothing; skipping it on hard ones cost the answer. The reward made each choice more or less likely, exactly as in the widget."
+                >
+                  Training on checked answers made working likely where it paid
+                  off, and unlikely where it did not</button
+                ><button
+                  type="button"
+                  data-feedback="A model can be wired to a search tool, but that is not what decides how much working it writes. The length of the working is a habit trained by the reward."
+                >
+                  It searched the web and found the capital, but had to
+                  calculate the maths
+                </button>
+              </div>
+              <p class="quiz-feedback" aria-live="polite"></p>
+            </div>
+            <div class="quiz">
+              <h3>
+                A chatbot with a calculator tool is asked to multiply two
+                twelve-digit numbers. What happens?
+              </h3>
+              <p>Who actually runs the calculator?</p>
+              <div class="quiz-options">
+                <button
+                  type="button"
+                  data-feedback="A model has no special mode. Each token comes from the same pass through the same knobs; arithmetic this long is exactly what it does unreliably."
+                >
+                  The model switches into a precise arithmetic mode</button
+                ><button
+                  type="button"
+                  data-correct="true"
+                  data-feedback="Correct. The model only ever writes text. The program around it recognises the request, runs a real calculator, and pastes the result into the context, where the model reads it like any other text."
+                >
+                  It writes a request; the program running it does the sum and
+                  pastes the result back for the model to read</button
+                ><button
+                  type="button"
+                  data-feedback="Nothing is added to the knobs at answering time. The knobs stopped moving when training ended (lesson 08); the tool's result arrives as text in the context."
+                >
+                  The calculator's code is loaded into the model's knobs
+                </button>
+              </div>
+              <p class="quiz-feedback" aria-live="polite"></p>
+            </div>
+          </section>
+          <section id="takeaways">
+            <p class="section-label">Takeaways</p>
+            <h2>What to remember</h2>
+            <div class="takeaway-grid">
+              <div>
+                <strong>Tokens are steps</strong>
+                <p>
+                  Each token is one fixed pass. Working gives a hard question
+                  more passes, and a scratchpad to read back.
+                </p>
+              </div>
+              <div>
+                <strong>The answer is marked, not the working</strong>
+                <p>
+                  A check on the final answer alone teaches when and how much to
+                  think. Lesson 13's contract, read literally again.
+                </p>
+              </div>
+              <div>
+                <strong>Tools are text that programs act on</strong>
+                <p>
+                  The model writes a request; a program runs it and hands back
+                  the result. An agent is that loop, repeated.
+                </p>
+              </div>
+              <div>
+                <strong>Still a next-token predictor</strong>
+                <p>
+                  Working can be wrong or unfaithful, and checks reach only what
+                  a program can mark. Checking the rest is still yours.
+                </p>
+              </div>
+            </div>
+          </section>
+        </article>
+        <aside class="lesson-aside" aria-label="Lesson contents">
+          <nav aria-label="On this page">
+            <h2>On this page</h2>
+            <ul>
+              <li><a href="#idea">The one idea</a></li>
+              <li><a href="#sums">Learning when to think</a></li>
+              <li><a href="#tools">Tools and agents</a></li>
+              <li><a href="#limits">What it does not buy</a></li>
+              <li><a href="#check">Knowledge check</a></li>
+              <li><a href="#takeaways">Takeaways</a></li>
+            </ul>
+          </nav>
+          <div class="aside-card">
+            <h2>Go deeper</h2>
+            <p>
+              The reward behind reasoning is lesson 13's. Watch credit flow back
+              through a route one visit at a time.
+            </p>
+            <a href="reward-lab.html">Open the Reward Lab →</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer class="lesson-next">
+      <div>
+        <span>Previous lesson</span
+        ><a href="lesson-14-diffusion.html">← Drawing by removing noise</a>
+      </div>
+      <div>
+        <span>Course complete</span><a href="recap.html">Looking back →</a>
+      </div>
+    </footer>
+    <script type="module" src="/src/lessons/reasoning.ts"></script>
+  </body>
+</html>
