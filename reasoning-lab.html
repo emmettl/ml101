@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include: head -->
+    <meta
+      name="description"
+      content="A small model marked only on its final answers learns when to write out its working: on the sums it cannot recall, not on the ones it can, and less when working is charged for."
+    />
+    <title>ML 101 — Reasoning Lab</title>
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="collapsible.css" />
+    <link rel="stylesheet" href="predict.css" />
+  </head>
+  <body class="lab">
+    <!-- include: lab-head lesson-href="lesson-15-reasoning.html" lesson-label="Read the lesson" -->
+    <main id="content">
+      <div class="hero">
+        <p class="eyebrow">Lab 19 · Reasoning and tools</p>
+        <h1>Reasoning Lab</h1>
+        <p class="lede">
+          A model is asked sums of one to six digits. It can answer at once,
+          from memory, or write its working first, a column at a time. Nobody
+          tells it which to do. Each practice sum is marked right or wrong on
+          its final answer alone, and from those marks it learns when thinking
+          pays.
+        </p>
+      </div>
+      <p class="scope-note">
+        <b>Scope:</b> a caricature of a language model with two honest limits.
+        Answering at once, it can only recall sums it has seen. Writing working,
+        it does one column per line and can slip. Its knobs are six numbers, one
+        per length of sum: how likely it is to write working. They are trained
+        by the policy-gradient rule real reasoning models are trained with, at a
+        vastly smaller scale; a real model learns what to write as well as
+        whether to write it. Every number comes from a run you can repeat.
+      </p>
+      <section class="variant-summary" aria-live="polite">
+        <strong id="reason-name">Marked on the answer</strong>
+        <p id="reason-description"></p>
+      </section>
+      <div class="lab-grid">
+        <aside
+          class="controls"
+          data-collapsible="open"
+          aria-labelledby="controls-title"
+        >
+          <div class="controls-head" data-collapsible-keep>
+            <h2 id="controls-title">Settings</h2>
+            <div>
+              <button
+                type="button"
+                class="section-toggle"
+                aria-expanded="true"
+                data-show-label="Show settings"
+                data-hide-label="Hide settings"
+              >
+                Hide settings
+              </button>
+              <button type="button" class="reset-button" id="reason-reset">
+                Reset
+              </button>
+            </div>
+          </div>
+          <div id="reason-controls"></div>
+        </aside>
+        <div class="content">
+          <section class="panel" aria-labelledby="learned-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">What it learned</p>
+                <h2 id="learned-title">When does it think?</h2>
+                <p>
+                  For each length of sum, amber is how often the trained model
+                  writes working and green is how often it gets a fresh sum
+                  right.
+                </p>
+              </div>
+            </div>
+            <div class="stats" id="reason-stats"></div>
+            <div class="chart-wrap">
+              <svg
+                id="reason-chart"
+                role="img"
+                aria-label="For sums of one to six digits, how often the trained model writes working and how often it answers correctly"
+              ></svg>
+            </div>
+            <div class="outcome">
+              <strong>What happened</strong>
+              <p id="reason-outcome" aria-live="polite"></p>
+            </div>
+            <p class="simulation-status" id="reason-simulation-status">
+              Calculating…
+            </p>
+          </section>
+          <section class="panel" aria-labelledby="sum-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">One answer</p>
+                <h2 id="sum-title">What did it write?</h2>
+                <p id="reason-transcript-label">
+                  A fresh sum, as the trained model answered it
+                </p>
+              </div>
+            </div>
+            <pre
+              class="working-transcript"
+              id="reason-transcript"
+              aria-labelledby="reason-transcript-label"
+            ></pre>
+          </section>
+          <section class="panel" aria-labelledby="history-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">While learning</p>
+                <h2 id="history-title">How did the habit form?</h2>
+                <p>
+                  The chance of writing working on two-, four- and six-digit
+                  sums, as practice goes on. Every knob starts at even odds.
+                </p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="plot-host">
+                <svg
+                  id="reason-history"
+                  role="img"
+                  aria-label="Chance of writing working on two-, four- and six-digit sums against practice attempts"
+                ></svg>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i class="held"></i>two digits</span>
+              <span><i class="train"></i>four digits</span>
+              <span><i class="path"></i>six digits</span>
+            </div>
+          </section>
+          <section
+            id="predict"
+            class="panel"
+            aria-label="Predict before you move it"
+          ></section>
+          <section class="panel" aria-labelledby="ledger-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Length by length</p>
+                <h2 id="ledger-title">Where does the score come from?</h2>
+                <p>
+                  Reward is 1 for a right answer, less the charge for each line
+                  of working. Each row is 400 fresh sums.
+                </p>
+              </div>
+            </div>
+            <div class="ledger-wrap">
+              <table class="ledger">
+                <thead>
+                  <tr>
+                    <th>Sum</th>
+                    <th>Can recall</th>
+                    <th>Writes working</th>
+                    <th>Right</th>
+                    <th>Lines per answer</th>
+                    <th>Reward per answer</th>
+                  </tr>
+                </thead>
+                <tbody id="reason-ledger"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section class="explain" aria-label="What to take from this lab">
+        <article>
+          <h3>Working buys steps</h3>
+          <p>
+            Answering at once, the model gets one step, enough to recall and not
+            enough to add six digits. Each line of working is another step,
+            small enough to get right. That is the whole reason working helps a
+            next-token predictor.
+          </p>
+        </article>
+        <article>
+          <h3>The answer is marked, and the habit follows</h3>
+          <p>
+            Nothing marks the working or says which sums are hard. Attempts that
+            beat the usual reward for their length make their choice more
+            likely, and the model ends up thinking exactly where it pays: more
+            on what it cannot recall, less when thinking is charged for.
+          </p>
+        </article>
+        <article>
+          <h3>The reward still decides</h3>
+          <p>
+            Charge enough per line and it gives up on the longest sums, getting
+            them wrong on purpose because that pays better. It is lesson 13's
+            contract again: the model does what is rewarded, not what was meant.
+          </p>
+        </article>
+      </section>
+      <div id="code-peek"></div>
+      <section class="sources">
+        <h2>Going further</h2>
+        <p>
+          The policy-gradient rule is Williams,
+          <a href="https://link.springer.com/article/10.1007/BF00992696"
+            >“Simple statistical gradient-following algorithms for connectionist
+            reinforcement learning”</a
+          >
+          (1992). Writing working before answering was shown to help in Nye et
+          al.,
+          <a href="https://arxiv.org/abs/2112.00114"
+            >“Show your work: scratchpads for intermediate computation with
+            language models”</a
+          >
+          (2021), and Wei et al.,
+          <a href="https://arxiv.org/abs/2201.11903"
+            >“Chain-of-thought prompting elicits reasoning in large language
+            models”</a
+          >
+          (2022). Training it with rewards on checked answers alone, and
+          watching the working grow longer, is described in DeepSeek-AI,
+          <a href="https://arxiv.org/abs/2501.12948"
+            >“DeepSeek-R1: incentivizing reasoning capability in LLMs via
+            reinforcement learning”</a
+          >
+          (2025).
+        </p>
+      </section>
+    </main>
+    <!-- include: lab-footer -->
+    <script type="module" src="/src/labs/reasoning-lab.ts"></script>
+    <script type="module" src="/src/shared/predict-mount.ts"></script>
+  </body>
+</html>

@@ -328,6 +328,26 @@ const moves: Record<string, CoachMove[]> = {
         "The surprise never falls. The filters' knobs are few and shared, so each step moves them a long way; lesson 01's failure, in a new machine.",
     },
   ],
+  "reasoning-lab": [
+    {
+      label: "Thinks when it must",
+      setup: { "reason-answering": "choose", "reason-charge": "0.02", "reason-seen": "10000" },
+      watch:
+        "Working on sums of three digits and up, none on the ones it can recall. The six-digit line in the second chart climbs first.",
+    },
+    {
+      label: "Make thinking expensive",
+      setup: { "reason-answering": "choose", "reason-charge": "0.2" },
+      watch:
+        "At 0.20 a line, working on a six-digit sum costs more than the answer earns. It gives up on the longest sums first.",
+    },
+    {
+      label: "Never let it think",
+      setup: { "reason-answering": "at-once" },
+      watch:
+        "Recall only. Short sums stay perfect; from three digits on it is inventing digits, and practice cannot help.",
+    },
+  ],
   "reward-lab": [
     {
       label: "The edge route",

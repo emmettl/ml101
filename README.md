@@ -34,7 +34,7 @@ It is a sibling of [Derivatives 101](https://github.com/emmettl/derivatives101) 
 | 12 | The same knobs everywhere | Vision Lab | live |
 | 13 | Learning from consequences | Reward Lab | live |
 | 14 | Drawing by removing noise | Diffusion Lab | live |
-| 15 | Thinking out loud | (uses the Reward Lab) | live |
+| 15 | Thinking out loud | Reasoning Lab | live |
 
 Lesson 07 has a second lab, **Table vs Network**, which bridges to lesson 08: the count table and a small neural language model, trained in a Web Worker, scored side by side on held-out text.
 
@@ -46,7 +46,7 @@ Lesson 09 turns from how models are built to how they are used. Its **Open-Book 
 
 Two more reference pages support the second track: `using-guide.html` decodes which of the four ways of using a pretrained model (prompt, retrieve, fine-tune, train) fits a gap, and prices a month of requests; `model-cards.html` gives three specimen model cards for models built in the course, with their measured figures.
 
-Lesson 15 covers reasoning models and tools. Its widget trains a deliberately small model, marked only on its final answers to sums of one to six digits, and shows it learning to write working only on the sums it cannot recall; it has no lab of its own yet. `recap.html` (“Looking back”) follows it: every machine in the course in one table, with its knobs, the miss it shrinks and how the knobs are turned, leading into the capstone.
+Lesson 15 covers reasoning models and tools. Its widget trains a deliberately small model, marked only on its final answers to sums of one to six digits, and shows it learning to write working only on the sums it cannot recall; the **Reasoning Lab** (Lab 19) adds the charge for working, the chance of a slip, how much the model has memorised, practice length and learning rate, and shows the habit forming as it practises. `recap.html` (“Looking back”) follows it: every machine in the course in one table, with its knobs, the miss it shrinks and how the knobs are turned, leading into the capstone.
 
 Two further pages follow the lessons. `names-guide.html` is a prose-first deep dive that decodes the confusable names (parameter / hyperparameter; training / validation / test) with two questions, and simulates how peeking at a test set inflates a score. `capstone.html` (“Ship a model you'd trust”) has no answer key: the learner makes five decisions on a synthetic dataset with a planted leak and class imbalance, seven checks are computed from what their model actually does on 4,000 fresh customers, and the result is a model card they can copy.
 

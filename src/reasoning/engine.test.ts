@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { seededRandom } from "../shared/random";
-import { DEFAULTS, LENGTHS, answerWithWorking, attempt, problem, recallShare, run } from "./engine";
+import {
+  DEFAULTS,
+  LENGTHS,
+  answerWithWorking,
+  attempt,
+  learn,
+  problem,
+  recallShare,
+  run,
+} from "./engine";
 
 const at = (values: readonly number[], length: number) => values[LENGTHS.indexOf(length as 1)];
 
@@ -63,5 +72,29 @@ describe("training on the final answer alone", () => {
   it("gets long working wrong more often than short working, because slips add up", () => {
     const outcome = run({ ...DEFAULTS, charge: 0 });
     expect(at(outcome.accuracy, 6)).toBeLessThan(at(outcome.accuracy, 3));
+  });
+});
+
+describe("the lab's extra knobs", () => {
+  it("records the habit forming, starting from even odds", () => {
+    const { history, thinks } = learn(DEFAULTS);
+    expect(history[0].attempt).toBe(0);
+    expect(history[0].thinks.every((chance) => chance === 0.5)).toBe(true);
+    expect(history.at(-1)!.attempt).toBe(DEFAULTS.attempts);
+    expect(history.at(-1)!.thinks).toEqual(thinks);
+    expect(history.at(-1)!.reward).toBeGreaterThan(history[1].reward);
+  });
+
+  it("thinks less once it can recall longer sums", () => {
+    const more = run({ ...DEFAULTS, seen: 1_000_000 });
+    expect(recallShare(3, 1_000_000)).toBe(1);
+    expect(at(more.thinks, 3)).toBeLessThan(0.1);
+    expect(at(more.accuracy, 3)).toBe(1);
+    expect(at(more.thinks, 4)).toBeGreaterThan(0.95);
+  });
+
+  it("gets fewer sums right when each line is more likely to slip", () => {
+    expect(run({ ...DEFAULTS, slip: 0.1 }).overall).toBeLessThan(run(DEFAULTS).overall - 0.1);
+    expect(run({ ...DEFAULTS, slip: 0 }).overall).toBeGreaterThan(0.99);
   });
 });

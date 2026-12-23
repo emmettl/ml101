@@ -1121,6 +1121,7 @@ h3 {
   white-space: pre-wrap;
 }
 
-.interactive .working-transcript {
+.interactive .working-transcript,
+.panel .working-transcript {
   margin: 0 24px 20px;
 }
