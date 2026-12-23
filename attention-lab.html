@@ -152,6 +152,74 @@
               </table>
             </div>
           </section>
+          <section class="panel" aria-labelledby="context-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Your chip</p>
+                <h2 id="context-title">What does a longer context cost?</h2>
+                <p>
+                  Above, “it” looked at seven words. A chatbot's words look at
+                  every word in a context of hundreds of thousands. The lab
+                  times one attention head, with 64 numbers per question, badge
+                  and value, on this device's processor (CPU) and, if the
+                  browser allows it, its graphics chip (GPU), doubling the
+                  context each time. It takes a few seconds, and nothing leaves
+                  the page.
+                </p>
+              </div>
+              <div class="path-actions">
+                <button type="button" class="resample" id="context-run">
+                  Measure this machine
+                </button>
+              </div>
+            </div>
+            <div class="stats" id="context-stats"></div>
+            <div class="chart-wrap">
+              <div class="plot-host">
+                <svg
+                  id="context-chart"
+                  role="img"
+                  aria-label="Time for one attention head against context length on logarithmic axes, for this machine's CPU and GPU, with a guide line that rises fourfold per doubling"
+                ></svg>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i class="train"></i>CPU, one token at a time</span>
+              <span><i class="path"></i>GPU, every token at once</span>
+              <span><i class="truth"></i>four times per doubling</span>
+            </div>
+            <div class="outcome">
+              <strong>In plain terms</strong>
+              <p id="context-outcome" aria-live="polite"></p>
+            </div>
+            <p class="simulation-status" id="context-simulation-status">
+              Current · nothing measured yet
+            </p>
+            <div class="ledger-wrap">
+              <table class="ledger">
+                <thead>
+                  <tr>
+                    <th>Tokens</th>
+                    <th>Operations</th>
+                    <th>CPU time</th>
+                    <th>CPU, against half as many</th>
+                    <th>GPU time</th>
+                    <th>GPU, against half as many</th>
+                  </tr>
+                </thead>
+                <tbody id="context-ledger"></tbody>
+              </table>
+            </div>
+            <p class="simulation-status" id="context-note">
+              Scope: one head, every token looking at every token, in full
+              (4-byte) precision with a simple kernel. Real models run many
+              heads and layers, let each token look only backwards (which halves
+              the work but keeps the square), and use kernels tuned to the chip.
+              Times include handing each job to the GPU and waiting for the
+              answer.
+            </p>
+            <div id="context-code-peek"></div>
+          </section>
         </div>
       </div>
       <section class="explain" aria-label="What to take from this lab">

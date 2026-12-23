@@ -262,6 +262,27 @@ test("attention follows the question, from the keyboard, and flips with the last
   await expect(page.locator("#attn-arcs .hidden-word")).toHaveCount(3);
 });
 
+test("the Attention Lab times one head as the context doubles, without a GPU", async ({ page }) => {
+  const errors = monitorRuntimeErrors(page);
+  await page.goto("/attention-lab.html");
+  const status = page.locator("#context-simulation-status");
+  await expect(status).toHaveText("Current · nothing measured yet");
+  await page.locator("#context-run").click();
+  await expect(status).toContainText("Current · CPU timed", { timeout: 60_000 });
+  await expect(status).toContainText("GPU not timed");
+  expect(await page.locator("#context-ledger tr").count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator("#context-outcome")).toContainText("only the CPU was timed");
+  const doubling = Number(
+    (await page.locator("#context-stats .stat").first().locator("strong").innerText()).replace(
+      /[^\d.]/g,
+      "",
+    ),
+  );
+  // Timings on a shared machine are noisy; the square still shows as well over double.
+  expect(doubling).toBeGreaterThan(2);
+  expect(errors).toEqual([]);
+});
+
 test("a longer context turns composing into reciting, and greedy picking into a loop", async ({
   page,
 }) => {

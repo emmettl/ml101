@@ -11,11 +11,13 @@ import {
   type Ending,
 } from "../language/attention";
 import source from "../language/attention.ts?raw";
+import contextSource from "../language/context-cost.ts?raw";
 import { drawArcs } from "../language/attention-view";
 import { mountCodePeek } from "../shared/codepeek";
 import { byId, renderControls, renderStats, type ControlSpec } from "../shared/controls";
 import { syncHandles } from "../shared/drag";
 import { initLabPage } from "../shared/lab";
+import { mountContextCostPanel } from "./context-cost-panel";
 import { createPlot, redrawOnResize } from "../shared/plot";
 
 const PLANE = [-1.6, 3.8] as const;
@@ -225,6 +227,27 @@ def attention(Q, K, V, backwards_only=False):
 # In a transformer Q, K and V are the embeddings times three learned matrices.`,
 });
 
+mountCodePeek(byId("context-code-peek"), {
+  summary: "the head being timed, the CPU way and the GPU way",
+  source: contextSource,
+  marker: "context",
+  python: `import time
+import numpy as np
+
+def head(Q, K, V):
+    scores = Q @ K.T / np.sqrt(K.shape[1])   # n × n: every token against every token
+    shares = np.exp(scores - scores.max(axis=1, keepdims=True))
+    shares /= shares.sum(axis=1, keepdims=True)
+    return shares @ V
+
+for n in [1024, 2048, 4096]:
+    Q, K, V = (np.random.rand(n, 64).astype(np.float32) for _ in range(3))
+    start = time.perf_counter()
+    head(Q, K, V)
+    print(n, time.perf_counter() - start)   # roughly four times longer each time`,
+});
+
 render();
 redrawOnResize([arcs, plane], render);
+mountContextCostPanel();
 initLabPage();
