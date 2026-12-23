@@ -53,6 +53,16 @@
               >
             </p>
           </article>
+          <article class="glossary-entry" id="agent">
+            <h2>Agent</h2>
+            <p>
+              A language model left running in a loop with tools: it writes a
+              request, a program carries it out and pastes back the result, and
+              the model decides on the next request until it judges the task
+              done. The model only ever writes text; the program acts on it.
+              <a href="lesson-15-reasoning.html#tools">See it in lesson 15 →</a>
+            </p>
+          </article>
           <article class="glossary-entry" id="attention">
             <h2>Attention</h2>
             <p>
@@ -626,6 +636,17 @@
               question it asks, its key is what it advertises to other words'
               questions, and its value is what it hands over when listened to.
               All three are computed by learned weights.
+            </p>
+          </article>
+          <article class="glossary-entry" id="reasoning-model">
+            <h2>Reasoning model</h2>
+            <p>
+              A language model trained to write its working, often called a
+              chain of thought, before its answer, by rewarding right answers to
+              problems a program can check. The working gives a hard question
+              more steps of computation; the working itself is never marked, and
+              need not be the real reason for the answer.
+              <a href="lesson-15-reasoning.html">See it in lesson 15 →</a>
             </p>
           </article>
           <article class="glossary-entry" id="regularisation">

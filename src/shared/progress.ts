@@ -80,6 +80,7 @@ export const COURSE_LESSONS: readonly CourseLesson[] = [
     title: "Drawing by removing noise",
     href: "lesson-14-diffusion.html",
   },
+  { id: "reasoning", number: "15", title: "Thinking out loud", href: "lesson-15-reasoning.html" },
 ];
 
 const LESSON_COMPLETE_PREFIX = "ml101:progress:lesson:";
