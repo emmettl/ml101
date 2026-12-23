@@ -1020,6 +1020,36 @@ test("marked only on its answers, the lesson 15 model learns when to write worki
   expect(errors).toEqual([]);
 });
 
+test("in the Reasoning Lab, charging for working and remembering more both change when the model thinks", async ({
+  page,
+}) => {
+  const errors = monitorRuntimeErrors(page);
+  await page.goto("/reasoning-lab.html");
+  const status = page.locator("#reason-simulation-status");
+  await expect(status).toContainText("Current · chooses · charge 0.02");
+  const stats = page.locator("#reason-stats");
+  await expect(stats).toContainText("3 to 6 digits");
+  await expect(page.locator("#reason-ledger tr")).toHaveCount(6);
+  await expect(page.locator("#reason-transcript")).toContainText("carry");
+
+  const card = page.locator("#predict");
+  await card.locator('.predict-choices button[data-choice="down"]').click();
+  await card.locator(".predict-reveal").click();
+  await expect(card.locator(".predict-feedback")).toContainText("Right.", { timeout: 15_000 });
+  await expect(status).toContainText("charge 0.20");
+  await expect(stats).toContainText("3 to 4 digits");
+
+  await page.locator("#reason-charge").fill("0.02");
+  await page.locator("#reason-seen").selectOption("1000000");
+  await expect(status).toContainText("1,000,000 seen");
+  await expect(stats).toContainText("4 to 6 digits");
+  await expect(page.locator("#reason-outcome")).toContainText("thinks less");
+
+  await page.locator("#reason-answering").selectOption("at-once");
+  await expect(stats).toContainText("not allowed");
+  expect(errors).toEqual([]);
+});
+
 test("the using guide recommends a way and prices a month of requests", async ({ page }) => {
   const errors = monitorRuntimeErrors(page);
   await page.goto("/using-guide.html");

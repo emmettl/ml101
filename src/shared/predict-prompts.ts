@@ -399,6 +399,44 @@ const prompts: Record<string, PredictPrompt[]> = {
       settle: "#draw-simulation-status",
     },
   ],
+  "reasoning-lab": [
+    {
+      id: "charge-up",
+      question:
+        "Working costs 0.02 a line, and the model writes it on every sum of three digits or more. You raise the charge to 0.20 a line and let it practise again. What happens to the share of fresh sums it gets right?",
+      readout: { selector: "#reason-stats", match: "Right on fresh sums", label: "sums right" },
+      change: {
+        selector: "#reason-charge",
+        value: "0.2",
+        describe: "The lab will charge 0.20 for every line of working and train again.",
+      },
+      choices: upSameDown,
+      judge: judges.direction(3),
+      explain: (before, after) =>
+        `From ${before}% to ${after}%. Six lines at 0.20 cost more than the 1 a right answer earns, so working on the longest sums now loses reward, and the model stops doing it and guesses instead. It gets more sums wrong because that pays better. The reward decided, exactly as written.`,
+      settle: "#reason-simulation-status",
+    },
+    {
+      id: "read-more",
+      question:
+        "Back to a charge of 0.02. The model has seen 10 thousand longer sums of each length. You give it a pretraining that saw 1 million of each, enough to recall every three-digit sum. What happens to the lines of working it writes per answer?",
+      readout: {
+        selector: "#reason-stats",
+        match: "Lines of working per answer",
+        label: "lines per answer",
+      },
+      change: {
+        selector: "#reason-seen",
+        value: "1000000",
+        describe: "The lab will let it recall a million sums of each length and train again.",
+      },
+      choices: upSameDown,
+      judge: judges.direction(0.2),
+      explain: (before, after) =>
+        `From ${before} to ${after}. Three-digit sums can now be answered from memory, so working on them only costs lines, and practice made it less likely. Nobody told it that it now knew them. A model that remembers more thinks less.`,
+      settle: "#reason-simulation-status",
+    },
+  ],
   "reward-lab": [
     {
       id: "sarsa-route",
