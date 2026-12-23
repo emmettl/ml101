@@ -1,6 +1,7 @@
 import {
   LADDER,
   LADDER_NOTE,
+  workingParameters,
   acceleratorDays,
   bytesInWords,
   durationInWords,
@@ -121,7 +122,7 @@ function render(): void {
       plot
         .text(
           Math.log10(rung.parameters),
-          trainingOperations(rung.parameters, rung.tokens),
+          trainingOperations(workingParameters(rung), rung.tokens),
           rung.name,
           "plot-label",
           "end",
@@ -129,7 +130,11 @@ function render(): void {
         .setAttribute("dx", "-8");
   for (const rung of LADDER)
     if (rung.tokens)
-      plot.circle(Math.log10(rung.parameters), trainingOperations(rung.parameters, rung.tokens), 4);
+      plot.circle(
+        Math.log10(rung.parameters),
+        trainingOperations(workingParameters(rung), rung.tokens),
+        4,
+      );
   plot.circle(Math.log10(params.parameters), operations, 7, "here");
 
   renderStats(byId("ladder-stats"), [
@@ -163,7 +168,9 @@ function render(): void {
     ...LADDER.map((rung) => {
       const tr = document.createElement("tr");
       if (rung === nearest) tr.classList.add("selected-observation");
-      const work = rung.tokens ? trainingOperations(rung.parameters, rung.tokens) : undefined;
+      const work = rung.tokens
+        ? trainingOperations(workingParameters(rung), rung.tokens)
+        : undefined;
       [
         rung.name,
         rung.year ? String(rung.year) : "this course",

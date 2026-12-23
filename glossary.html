@@ -478,6 +478,17 @@
               <a href="line-fitter.html">Explore one in the Line Fitter →</a>
             </p>
           </article>
+          <article class="glossary-entry" id="mixture-of-experts">
+            <h2>Mixture of experts</h2>
+            <p>
+              A layout in which each layer holds many small networks and a
+              router picks a few of them for each token. The model stores what
+              all its knobs hold but does the arithmetic of only the few it
+              uses, so a trillion-knob model can cost what a 32-billion-knob one
+              does to train and to run.
+              <a href="scale-ladder.html">Compare one in the Scale Ladder →</a>
+            </p>
+          </article>
           <article class="glossary-entry" id="model">
             <h2>Model</h2>
             <p>
@@ -721,7 +732,9 @@
             <p>
               Gradient descent using a small random batch of examples for each
               step instead of all of them. The slope is only roughly right, but
-              steps are so much cheaper that it wins easily.
+              steps are so much cheaper that it wins easily. Large models use
+              refinements of it, most often Adam, which smooths each knob's
+              recent slopes and gives each knob its own stride.
             </p>
           </article>
           <article class="glossary-entry" id="temperature">

@@ -4,7 +4,7 @@
     <!-- include: head -->
     <meta
       name="description"
-      content="What separates this course's toy models from a chatbot: twelve orders of magnitude, three stages of training, and the same downhill rule throughout."
+      content="What separates this course's toy models from a chatbot: twelve orders of magnitude, four stages of training, and the same downhill rule throughout."
     />
     <title>From toy to ChatGPT — ML 101</title>
     <link rel="stylesheet" href="lesson.css" />
@@ -45,24 +45,25 @@
               from what you have already trained in this course. It is a stack
               of attention layers and small networks, reading token embeddings,
               with all its knobs set by gradient descent to lower its surprise
-              at the next token. The line in lesson 00 had 2 knobs. The largest
-              openly documented model has 405 billion. The update rule is the
-              one from lesson 01.
+              at the next token. The line in lesson 00 had 2 knobs. Openly
+              released models now have about a trillion. The update rule is
+              lesson 01's step downhill, with refinements.
             </p>
             <p>
               Size is not the whole story, though. A model that has only learned
               to continue text is not an assistant. Ask it a question and it may
               well reply with three more questions, because on the internet
               questions often come in lists. Turning a text-continuer into
-              something that answers takes two further, much smaller, rounds of
-              training.
+              something that answers takes further, much smaller, rounds of
+              training. The newest adds something the others lack: a check on
+              whether the answer was right.
             </p>
             <div class="callout">
               A chatbot is a next-token predictor, trained on a vast amount of
               text and then nudged, with far fewer examples, towards continuing
               text the way a helpful assistant would.
             </div>
-            <ol class="pipeline" aria-label="The three stages of training">
+            <ol class="pipeline" aria-label="The four stages of training">
               <li>
                 <strong>Pretraining</strong>
                 <p>
@@ -89,6 +90,17 @@
                   towards answers it scores highly.
                 </p>
                 <em>Result: more helpful, more careful, more agreeable.</em>
+              </li>
+              <li>
+                <strong>Practice on checkable problems</strong>
+                <p>
+                  The model attempts maths problems and coding tasks whose
+                  answers a program can check, writing out its working first.
+                  Attempts that reach a right answer are rewarded, as in
+                  <a href="lesson-13-reward.html">lesson 13</a>, and nobody
+                  marks the working itself.
+                </p>
+                <em>Result: it reasons step by step before it answers.</em>
               </li>
             </ol>
           </section>
@@ -165,6 +177,17 @@
               publish these numbers, which is why the ladder stops where it
               does. There is no reason to think the recipe has changed.
             </p>
+            <p>
+              The top rung hides one change of layout. Kimi K2 is a
+              <a class="term" href="glossary.html#mixture-of-experts"
+                >mixture of experts</a
+              >: each layer holds many small networks, the experts, and a little
+              router picks a few of them for each token. Of its trillion knobs,
+              only 32 billion do any work on a given token. It stores what a
+              trillion knobs can hold and pays the arithmetic of 32 billion,
+              which is why it cost less to train than Llama's 405 billion, every
+              one of which works on every token.
+            </p>
           </section>
           <section id="arithmetic">
             <p class="section-label">
@@ -175,17 +198,23 @@
               Training costs roughly six arithmetic operations per knob for
               every token read, and the rule of thumb is to feed a model about
               twenty tokens per knob. So a model ten times larger wants ten
-              times the text, and costs a hundred times as much to train. The
-              return on that spend has been remarkably reliable: the loss falls
-              smoothly and predictably as models grow, and abilities nobody
-              programmed, such as translation, arithmetic and writing code, show
-              up along the way.
+              times the text, and costs a hundred times as much to train. Twenty
+              is the cheapest way to reach a given loss, not a limit. A model
+              that will answer billions of questions is usually kept smaller and
+              fed far more, because every answer it gives costs arithmetic too:
+              Meta's 8-billion-knob Llama 3 read about two thousand tokens per
+              knob. The return on that spend has been remarkably reliable: the
+              loss falls smoothly and predictably as models grow, and abilities
+              nobody programmed, such as translation, arithmetic and writing
+              code, show up along the way.
             </p>
             <p>
               Now recall what the loss measures: surprise at the next token of
               human-written text. Every stage above rewards producing what a
-              plausible, approved-of reply would look like. None of them checks
-              whether it is true.
+              plausible, approved-of reply would look like. Only the last checks
+              anything, and only where a program can mark the answer, as with a
+              sum or a test suite. For most of what you ask, nothing checked
+              whether it was true.
             </p>
             <div class="concept-grid">
               <div class="concept">
@@ -300,8 +329,7 @@
               <div>
                 <strong>It is knobs all the way up</strong>
                 <p>
-                  Two of them or 405 billion, set by stepping downhill on a
-                  loss.
+                  Two of them or a trillion, set by stepping downhill on a loss.
                 </p>
               </div>
               <div>

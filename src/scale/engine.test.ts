@@ -12,6 +12,7 @@ import {
   sensibleTokens,
   trainingOperations,
   weightBytes,
+  workingParameters,
 } from "./engine";
 
 describe("the ladder", () => {
@@ -27,6 +28,20 @@ describe("the ladder", () => {
     expect(size("One neuron")).toBe(parameterCount(createNetwork([], "tanh", 1)));
     const vectors = createEmbeddings(makeCorpus(20260920), 8, 1);
     expect(size("Word vectors")).toBe(vectors.vectors.length + vectors.neighbours.length);
+  });
+});
+
+describe("a mixture of experts", () => {
+  it("trains on its working knobs, so a trillion knobs can cost less than 405 billion", () => {
+    const rung = (name: string) => LADDER.find((each) => each.name === name)!;
+    const kimi = rung("Kimi K2");
+    const llama = rung("Llama 3.1 405B");
+    expect(workingParameters(llama)).toBe(llama.parameters);
+    expect(workingParameters(kimi)).toBe(32e9);
+    const kimiWork = trainingOperations(workingParameters(kimi), kimi.tokens!);
+    const llamaWork = trainingOperations(workingParameters(llama), llama.tokens!);
+    expect(kimi.parameters).toBeGreaterThan(2 * llama.parameters);
+    expect(llamaWork / kimiWork).toBeGreaterThan(10);
   });
 });
 
